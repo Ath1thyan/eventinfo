@@ -28,7 +28,7 @@ cd eventinfo
 python3 -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
-python3 eventinfo.py
+python3 src/eventinfo.py
 ```
 
 ## Run the checks
@@ -45,10 +45,10 @@ gitleaks git -v --redact
 
 | File | What it does |
 | --- | --- |
-| `eventinfo.py` | The menu you talk to |
-| `event_core.py` | The logic: checking, matching, saving and loading |
+| `src/eventinfo.py` | The menu you talk to |
+| `src/event_core.py` | The logic: checking, matching, saving and loading |
 | `event.json` | The example event: schedule, FAQs and a made-up crew |
-| `tests/test_event_core.py` | Automated tests for `event_core.py` |
+| `tests/test_event_core.py` | Automated tests for `src/event_core.py` |
 
 ## Security
 

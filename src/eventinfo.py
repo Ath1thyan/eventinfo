@@ -15,7 +15,7 @@ from event_core import (
     save_event,
 )
 
-DATA_FILE = Path(__file__).parent / "event.json"
+DATA_FILE = Path(__file__).parent.parent / "event.json"
 
 console = Console()
 
