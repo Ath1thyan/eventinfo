@@ -1,8 +1,12 @@
-# eventinfo v0.3: event info saved in event.json
+# eventinfo v0.4: clean tables with rich
 import json
 import string
 import sys
 from pathlib import Path
+
+from rich.console import Console
+from rich.markup import escape
+from rich.table import Table
 
 DATA_FILE = Path(__file__).parent / "event.json"
 MAX_QUESTION_LENGTH = 200
@@ -15,6 +19,8 @@ CREW_LISTS = {
     "crew": ["id", "name", "status"],
     "assignments": ["id", "shift", "crew"],
 }
+
+console = Console()
 
 
 def empty_event():
@@ -177,16 +183,27 @@ def find_best_faq(faqs: list, question: str) -> dict | None:
 
 def show_schedule(event):
     info = event["event"]
-    print(f"--- {info['name']}: schedule ---")
-    print(f"{info['date']} at {info['venue']}")
+    title = f"{info['name']}\n{info['date']} at {info['venue']}"
+    table = Table(title=escape(title))
+    table.add_column("Time")
+    table.add_column("What")
+    table.add_column("Where")
     for item in event["schedule"]:
-        print(f"{item['time']}  {item['title']} ({item['place']})")
+        table.add_row(escape(item["time"]), escape(item["title"]), escape(item["place"]))
+    console.print(table)
 
 
 def list_faqs(faqs):
-    print("--- Questions I can answer ---")
+    if len(faqs) == 0:
+        print("No FAQs yet. Choose 4 to add one.")
+        return
+    table = Table(title="Questions I can answer")
+    table.add_column("#", justify="right")
+    table.add_column("Question")
+    table.add_column("Keywords")
     for i, faq in enumerate(faqs):
-        print(f"{i + 1}. {faq['question']}")
+        table.add_row(str(i + 1), escape(faq["question"]), escape(", ".join(faq["keywords"])))
+    console.print(table)
 
 
 def ask_question(faqs):
