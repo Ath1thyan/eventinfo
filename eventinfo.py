@@ -1,68 +1,147 @@
-# eventinfo v0.2: schedule and FAQs as dictionaries, with keyword matching
-# Example data for a made-up event, Huddro Docklands Day. It is not a real event.
+# eventinfo v0.3: event info saved in event.json
+import json
 import string
+import sys
+from pathlib import Path
 
+DATA_FILE = Path(__file__).parent / "event.json"
 MAX_QUESTION_LENGTH = 200
 MAX_TEXT_LENGTH = 300
 I_DONT_KNOW = "I don't know that yet. Please ask your team lead."
+CREW_LISTS = {
+    "teams": ["id", "name", "lead"],
+    "roles": ["id", "name", "team"],
+    "shifts": ["id", "role", "start", "end", "place"],
+    "crew": ["id", "name", "status"],
+    "assignments": ["id", "shift", "crew"],
+}
 
 
-def make_schedule():
-    return [
-        {"time": "7:00 am", "title": "Crew check-in opens", "place": "Gate A"},
-        {"time": "7:30 am", "title": "Team briefings", "place": "Crew Hub"},
-        {"time": "9:00 am", "title": "Opening session", "place": "Main Stage"},
-        {
-            "time": "5:00 pm",
-            "title": "Bump-out begins",
-            "place": "Gate C",
-        },
-        {"time": "6:00 pm", "title": "Event ends", "place": "All gates"},
-    ]
+def empty_event():
+    event = {"org": {"name": "My org"}, "event": {"name": "My event", "date": "", "venue": ""}}
+    for key in CREW_LISTS:
+        event[key] = []
+    event["schedule"] = []
+    event["faqs"] = []
+    return event
 
 
-def make_faqs():
-    return [
-        {
-            "question": "Where is Gate C?",
-            "answer": "Gate C is the crew entry on the north side, next to the loading dock. "
-            "Bump-out starts there at 5:00 pm.",
-            "keywords": ["gate c", "crew entry"],
-        },
-        {
-            "question": "Can I bring a water bottle?",
-            "answer": "Yes! Free water refill stations are at the Main Stage and the Crew Hub.",
-            "keywords": ["water", "bottle", "drink", "drinks"],
-        },
-        {
-            "question": "Where are the toilets?",
-            "answer": "Crew toilets, including an accessible toilet, are behind the Crew Hub.",
-            "keywords": ["toilet", "toilets", "bathroom", "restroom"],
-        },
-        {
-            "question": "Do crew need a ticket?",
-            "answer": "No. Show your Huddro crew pass at Gate C. Entry and crew meals are free.",
-            "keywords": ["free", "cost", "price", "ticket", "tickets", "pay"],
-        },
-        {
-            "question": "Is there parking?",
-            "answer": "There is no crew parking. The nearest train station is a 10-minute walk, "
-            "and there are bike racks at Gate A.",
-            "keywords": ["parking", "car", "train", "bike", "transport"],
-        },
-        {
-            "question": "What if it rains?",
-            "answer": "Light rain: the event goes ahead and crew keep their posts. Storms: your team lead posts an update at 2 pm "
-            "on the day.",
-            "keywords": ["rain", "rains", "raining", "weather", "cancelled"],
-        },
-        {
-            "question": "I lost something or someone. What do I do?",
-            "answer": "Lost property is at the Info Desk next to Gate A. If a child is lost, or anyone needs help, "
-            "tell your team lead right away. In an emergency, call 000.",
-            "keywords": ["lost", "missing", "info desk", "first aid", "emergency"],
-        },
-    ]
+def is_good_text(value, max_length):
+    return isinstance(value, str) and value.strip() != "" and len(value) <= max_length
+
+
+def check_schedule_item(item):
+    if not isinstance(item, dict):
+        return None
+    clean = {}
+    for key in ["time", "title", "place"]:
+        if not is_good_text(item.get(key), MAX_TEXT_LENGTH):
+            return None
+        clean[key] = item[key].strip()
+    return clean
+
+
+def check_record(item, fields):
+    if not isinstance(item, dict):
+        return None
+    clean = {}
+    for key in fields:
+        if not is_good_text(item.get(key), MAX_TEXT_LENGTH):
+            return None
+        clean[key] = item[key].strip()
+    return clean
+
+
+def check_faq(item):
+    if not isinstance(item, dict):
+        return None
+    if not is_good_text(item.get("question"), MAX_QUESTION_LENGTH):
+        return None
+    if not is_good_text(item.get("answer"), MAX_TEXT_LENGTH):
+        return None
+    keywords = item.get("keywords")
+    if not isinstance(keywords, list):
+        return None
+    clean_keywords = []
+    for word in keywords:
+        if is_good_text(word, MAX_QUESTION_LENGTH):
+            clean_keywords.append(normalise(word))
+    if len(clean_keywords) == 0:
+        return None
+    return {
+        "question": item["question"].strip(),
+        "answer": item["answer"].strip(),
+        "keywords": clean_keywords,
+    }
+
+
+def get_list(data, key):
+    value = data.get(key, [])
+    if isinstance(value, list):
+        return value
+    print(f"Warning: '{key}' in event.json should be a list. Ignoring it.")
+    return []
+
+
+def check_event(data):
+    """event.json comes from outside the program, so never trust it. Keep only good parts."""
+    event = empty_event()
+    if not isinstance(data, dict):
+        print("Warning: event.json should hold one { } object. Using an empty event.")
+        return event
+    info = data.get("event")
+    if isinstance(info, dict):
+        for key in ["name", "date", "venue"]:
+            if is_good_text(info.get(key), MAX_TEXT_LENGTH):
+                event["event"][key] = info[key].strip()
+    org = data.get("org")
+    if isinstance(org, dict) and is_good_text(org.get("name"), MAX_TEXT_LENGTH):
+        event["org"]["name"] = org["name"].strip()
+    skipped = 0
+    for item in get_list(data, "schedule"):
+        clean = check_schedule_item(item)
+        if clean is None:
+            skipped = skipped + 1
+        else:
+            event["schedule"].append(clean)
+    for item in get_list(data, "faqs"):
+        clean = check_faq(item)
+        if clean is None:
+            skipped = skipped + 1
+        else:
+            event["faqs"].append(clean)
+    for key, fields in CREW_LISTS.items():
+        for item in get_list(data, key):
+            clean = check_record(item, fields)
+            if clean is None:
+                skipped = skipped + 1
+            else:
+                event[key].append(clean)
+    if skipped > 0:
+        print(f"Warning: skipped {skipped} item(s) in event.json with the wrong shape.")
+    return event
+
+
+def load_event(path):
+    try:
+        with path.open("r", encoding="utf-8") as file:
+            data = json.load(file)
+    except FileNotFoundError:
+        print(f"No {path.name} yet. Starting with an empty event.")
+        return empty_event()
+    except json.JSONDecodeError as error:
+        print(f"{path.name} is damaged near line {error.lineno}, column {error.colno}.")
+        print("Nothing was changed. Fix the file, or undo with: git restore event.json")
+        sys.exit(1)
+    return check_event(data)
+
+
+def save_event(event, path):
+    temp = path.with_name(path.name + ".tmp")
+    with temp.open("w", encoding="utf-8") as file:
+        json.dump(event, file, indent=2, ensure_ascii=False)
+        file.write("\n")
+    temp.replace(path)
 
 
 def normalise(text: str) -> str:
@@ -96,9 +175,11 @@ def find_best_faq(faqs: list, question: str) -> dict | None:
     return best_faq
 
 
-def show_schedule(schedule):
-    print("--- Huddro Docklands Day (example event): schedule ---")
-    for item in schedule:
+def show_schedule(event):
+    info = event["event"]
+    print(f"--- {info['name']}: schedule ---")
+    print(f"{info['date']} at {info['venue']}")
+    for item in event["schedule"]:
         print(f"{item['time']}  {item['title']} ({item['place']})")
 
 
@@ -136,7 +217,7 @@ def ask_text(prompt, max_length):
         return text
 
 
-def add_faq(faqs):
+def add_faq(event):
     question = ask_text("New question: ", MAX_QUESTION_LENGTH)
     answer = ask_text("Answer: ", MAX_TEXT_LENGTH)
     keywords_text = ask_text("Keywords, separated by commas: ", MAX_TEXT_LENGTH)
@@ -148,8 +229,10 @@ def add_faq(faqs):
     if len(keywords) == 0:
         print("Please add at least one keyword, like: dog, dogs, pets")
         return
-    faqs.append({"question": question, "answer": answer, "keywords": keywords})
+    event["faqs"].append({"question": question, "answer": answer, "keywords": keywords})
+    save_event(event, DATA_FILE)
     print(f"Added FAQ: {question}")
+    print(f"Saved to {DATA_FILE.name}")
 
 
 def show_menu():
@@ -162,20 +245,19 @@ def show_menu():
 
 
 def main():
-    schedule = make_schedule()
-    faqs = make_faqs()
-    print("Welcome to eventinfo!")
+    event = load_event(DATA_FILE)
+    print(f"Loaded {len(event['faqs'])} FAQs for {event['event']['name']}")
     while True:
         show_menu()
         choice = input("Choose 1-5: ").strip()
         if choice == "1":
-            show_schedule(schedule)
+            show_schedule(event)
         elif choice == "2":
-            ask_question(faqs)
+            ask_question(event["faqs"])
         elif choice == "3":
-            list_faqs(faqs)
+            list_faqs(event["faqs"])
         elif choice == "4":
-            add_faq(faqs)
+            add_faq(event)
         elif choice == "5":
             print("Bye! Enjoy the event.")
             break
