@@ -5,3 +5,7 @@ __pycache__/
 .pytest_cache/
 *.tmp
 .ruff_cache/
+
+# crew rosters are personal data: never commit them
+roster*.csv
+!roster.example.csv
