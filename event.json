@@ -1,0 +1,286 @@
+{
+  "org": {
+    "name": "Harbour Events Collective (example org)"
+  },
+  "event": {
+    "name": "Huddro Docklands Day (example event)",
+    "date": "Saturday 13 March 2027",
+    "venue": "Docklands Waterfront, Melbourne"
+  },
+  "teams": [
+    {
+      "id": "info",
+      "name": "Info",
+      "lead": "p3"
+    },
+    {
+      "id": "gates",
+      "name": "Gates",
+      "lead": "p4"
+    },
+    {
+      "id": "stage",
+      "name": "Stage",
+      "lead": "p6"
+    }
+  ],
+  "roles": [
+    {
+      "id": "info-host",
+      "name": "Info host",
+      "team": "info"
+    },
+    {
+      "id": "gate-marshal",
+      "name": "Gate marshal",
+      "team": "gates"
+    },
+    {
+      "id": "stage-hand",
+      "name": "Stage hand",
+      "team": "stage"
+    }
+  ],
+  "shifts": [
+    {
+      "id": "s1",
+      "role": "info-host",
+      "start": "8:00 am",
+      "end": "12:00 pm",
+      "place": "Info Desk"
+    },
+    {
+      "id": "s2",
+      "role": "info-host",
+      "start": "12:00 pm",
+      "end": "4:00 pm",
+      "place": "Info Desk"
+    },
+    {
+      "id": "s3",
+      "role": "info-host",
+      "start": "2:00 pm",
+      "end": "6:00 pm",
+      "place": "Info Desk"
+    },
+    {
+      "id": "s4",
+      "role": "gate-marshal",
+      "start": "7:00 am",
+      "end": "1:00 pm",
+      "place": "Gate C"
+    },
+    {
+      "id": "s5",
+      "role": "gate-marshal",
+      "start": "1:00 pm",
+      "end": "6:00 pm",
+      "place": "Gate C"
+    },
+    {
+      "id": "s6",
+      "role": "stage-hand",
+      "start": "8:00 am",
+      "end": "2:00 pm",
+      "place": "Main Stage"
+    },
+    {
+      "id": "s7",
+      "role": "stage-hand",
+      "start": "2:00 pm",
+      "end": "6:00 pm",
+      "place": "Main Stage"
+    }
+  ],
+  "crew": [
+    {
+      "id": "p1",
+      "name": "Maya Chen",
+      "status": "claimed"
+    },
+    {
+      "id": "p2",
+      "name": "Tom Okafor",
+      "status": "claimed"
+    },
+    {
+      "id": "p3",
+      "name": "Priya Raman",
+      "status": "claimed"
+    },
+    {
+      "id": "p4",
+      "name": "Liam O'Brien",
+      "status": "claimed"
+    },
+    {
+      "id": "p5",
+      "name": "Aisha Khan",
+      "status": "invited"
+    },
+    {
+      "id": "p6",
+      "name": "Noah Williams",
+      "status": "claimed"
+    },
+    {
+      "id": "p7",
+      "name": "Zoe Papadakis",
+      "status": "invited"
+    },
+    {
+      "id": "p8",
+      "name": "Ben Nguyen",
+      "status": "claimed"
+    }
+  ],
+  "assignments": [
+    {
+      "id": "a1",
+      "shift": "s1",
+      "crew": "p1"
+    },
+    {
+      "id": "a2",
+      "shift": "s2",
+      "crew": "p2"
+    },
+    {
+      "id": "a3",
+      "shift": "s3",
+      "crew": "p3"
+    },
+    {
+      "id": "a4",
+      "shift": "s4",
+      "crew": "p4"
+    },
+    {
+      "id": "a5",
+      "shift": "s5",
+      "crew": "p5"
+    },
+    {
+      "id": "a6",
+      "shift": "s6",
+      "crew": "p6"
+    },
+    {
+      "id": "a7",
+      "shift": "s6",
+      "crew": "p7"
+    },
+    {
+      "id": "a8",
+      "shift": "s7",
+      "crew": "p7"
+    },
+    {
+      "id": "a9",
+      "shift": "s7",
+      "crew": "p8"
+    }
+  ],
+  "schedule": [
+    {
+      "time": "7:00 am",
+      "title": "Crew check-in opens",
+      "place": "Gate A"
+    },
+    {
+      "time": "7:30 am",
+      "title": "Team briefings",
+      "place": "Crew Hub"
+    },
+    {
+      "time": "9:00 am",
+      "title": "Opening session",
+      "place": "Main Stage"
+    },
+    {
+      "time": "5:00 pm",
+      "title": "Bump-out begins",
+      "place": "Gate C"
+    },
+    {
+      "time": "6:00 pm",
+      "title": "Event ends",
+      "place": "All gates"
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Where is Gate C?",
+      "answer": "Gate C is the crew entry on the north side, next to the loading dock. Bump-out starts there at 5:00 pm.",
+      "keywords": [
+        "gate c",
+        "crew entry"
+      ]
+    },
+    {
+      "question": "Can I bring a water bottle?",
+      "answer": "Yes! Free water refill stations are at the Main Stage and the Crew Hub.",
+      "keywords": [
+        "water",
+        "bottle",
+        "drink",
+        "drinks"
+      ]
+    },
+    {
+      "question": "Where are the toilets?",
+      "answer": "Crew toilets, including an accessible toilet, are behind the Crew Hub.",
+      "keywords": [
+        "toilet",
+        "toilets",
+        "bathroom",
+        "restroom"
+      ]
+    },
+    {
+      "question": "Do crew need a ticket?",
+      "answer": "No. Show your Huddro crew pass at Gate C. Entry and crew meals are free.",
+      "keywords": [
+        "free",
+        "cost",
+        "price",
+        "ticket",
+        "tickets",
+        "pay"
+      ]
+    },
+    {
+      "question": "Is there parking?",
+      "answer": "There is no crew parking. The nearest train station is a 10-minute walk, and there are bike racks at Gate A.",
+      "keywords": [
+        "parking",
+        "car",
+        "train",
+        "bike",
+        "transport"
+      ]
+    },
+    {
+      "question": "What if it rains?",
+      "answer": "Light rain: the event goes ahead and crew keep their posts. Storms: your team lead posts an update at 2 pm on the day.",
+      "keywords": [
+        "rain",
+        "rains",
+        "raining",
+        "weather",
+        "cancelled"
+      ]
+    },
+    {
+      "question": "I lost something or someone. What do I do?",
+      "answer": "Lost property is at the Info Desk next to Gate A. If a child is lost, or anyone needs help, tell your team lead right away. In an emergency, call 000.",
+      "keywords": [
+        "lost",
+        "missing",
+        "info desk",
+        "first aid",
+        "emergency"
+      ]
+    }
+  ]
+}
