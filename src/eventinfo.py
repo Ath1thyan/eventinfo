@@ -14,7 +14,6 @@ from event_core import (
     make_faq,
     save_event,
 )
-
 from roster import answer_roster_question, load_roster
 
 DATA_FILE = Path(__file__).parent.parent / "event.json"
