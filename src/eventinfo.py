@@ -14,8 +14,10 @@ from event_core import (
     make_faq,
     save_event,
 )
+from roster import answer_roster_question, load_roster
 
-DATA_FILE = Path(__file__).parent / "event.json"
+DATA_FILE = Path(__file__).parent.parent / "event.json"
+ROSTER_FILE = Path(__file__).parent.parent / "roster.csv"
 
 console = Console()
 
@@ -81,21 +83,36 @@ def add_faq(event):
     print(f"Saved to {DATA_FILE.name}")
 
 
+def ask_roster(roster):
+    try:
+        question = check_question(input("Roster question: "))
+    except ValueError as error:
+        print(error)
+        return
+    print(answer_roster_question(roster, question))
+
+
 def show_menu():
     print()
     print("1) Show schedule")
     print("2) Ask a question")
     print("3) List FAQs")
     print("4) Add an FAQ")
-    print("5) Quit")
+    print("5) Ask about the crew roster")
+    print("6) Quit")
 
 
 def main():
     event = load_event(DATA_FILE)
+    roster, roster_problems = load_roster(ROSTER_FILE)
     print(f"Loaded {len(event['faqs'])} FAQs for {event['event']['name']}")
+    if roster:
+        print(f"Roster: {len(roster)} rows loaded from {ROSTER_FILE.name}")
+    for problem in roster_problems:
+        print(f"  {problem}")
     while True:
         show_menu()
-        choice = input("Choose 1-5: ").strip()
+        choice = input("Choose 1-6: ").strip()
         if choice == "1":
             show_schedule(event)
         elif choice == "2":
@@ -105,10 +122,12 @@ def main():
         elif choice == "4":
             add_faq(event)
         elif choice == "5":
+            ask_roster(roster)
+        elif choice == "6":
             print("Bye! Enjoy the event.")
             break
         else:
-            print("Please type 1, 2, 3, 4 or 5.")
+            print("Please type 1, 2, 3, 4, 5 or 6.")
 
 
 if __name__ == "__main__":

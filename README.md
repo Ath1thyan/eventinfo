@@ -18,7 +18,8 @@ The sample data is for **Huddro Docklands Day, a made-up example event**.
 - Organisers can add new FAQs; they are saved in `event.json`
 - Checks `event.json` before using it, and never crashes on a damaged file
 - Keeps the Huddro crew shape (org, teams, roles, shifts, crew, assignments) safe in `event.json`
-- 31 automated tests, run on every push with GitHub Actions
+- Answers who is on shift from a private roster.csv, with the source row
+- 85 automated tests, run on every push with GitHub Actions
 
 ## Run it
 
@@ -28,7 +29,7 @@ cd eventinfo
 python3 -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
-python3 eventinfo.py
+python3 src/eventinfo.py
 ```
 
 ## Run the checks
@@ -45,10 +46,14 @@ gitleaks git -v --redact
 
 | File | What it does |
 | --- | --- |
-| `eventinfo.py` | The menu you talk to |
-| `event_core.py` | The logic: checking, matching, saving and loading |
+| `src/eventinfo.py` | The menu you talk to |
+| `src/event_core.py` | The logic: checking, matching, saving and loading |
 | `event.json` | The example event: schedule, FAQs and a made-up crew |
-| `tests/test_event_core.py` | Automated tests for `event_core.py` |
+| `tests/test_event_core.py` | Automated tests for `src/event_core.py` |
+| `src/roster.py` | Reads and checks roster.csv, and answers roster questions |
+| `roster.example.csv` | A made-up example roster |
+| `tests/test_roster.py` | Automated tests for roster.py |
+
 
 ## Security
 
@@ -57,6 +62,7 @@ gitleaks git -v --redact
 - Everything in `event.json` is treated as untrusted: wrong shapes are skipped, and text is
   escaped before rich shows it.
 - Never put real crew details (names, phones, emails) in `event.json` or anywhere else in a public repo.
+- roster.csv is personal data: Git ignores it, and it is never committed or pasted into an AI chat.
 
 ## What I learned
 
